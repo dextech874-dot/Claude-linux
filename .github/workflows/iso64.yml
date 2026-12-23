@@ -1,0 +1,23 @@
+name: Construir ISO 64 bits
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/iso64.yml
+jobs:
+  iso64:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential flex bison bc libelf-dev libssl-dev cpio jq grub-pc-bin grub-efi-amd64-bin grub-common xorriso mtools
+      - run: |
+          sed -i 's/ARCH=i386/ARCH=x86_64/g; s#releases/x86$#releases/x86_64#; s/-x86\\\.tar/-x86_64\\.tar/' build.sh
+          grep -n 'x86_64' build.sh
+          bash build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: claude-iso-64
+          path: claude.iso
+          if-no-files-found: error
