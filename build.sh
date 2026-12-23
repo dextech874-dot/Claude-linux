@@ -34,11 +34,11 @@ mount -t proc proc "$R/proc"
 mount --bind /dev "$R/dev"
 chroot "$R" /sbin/apk add --no-cache xorg-server xinit eudev \
   xf86-input-libinput xf86-video-vesa xf86-video-fbdev \
-  font-misc-misc font-cursor-misc xterm pcmanfm mousepad
+  font-misc-misc font-cursor-misc xterm pcmanfm mousepad dillo ca-certificates
 
 # 3. Escritorio
 chroot "$R" /sbin/apk add --no-cache --virtual .build gcc musl-dev libx11-dev
-sed '/"Navegador"/d; s/"poweroff"}/"poweroff -f"}/' "$SRC/shell.c" > "$R/tmp/shell.c"
+sed 's/"poweroff"}/"poweroff -f"}/' "$SRC/shell.c" > "$R/tmp/shell.c"
 chroot "$R" /usr/bin/gcc -std=gnu11 -Os /tmp/shell.c -o /usr/bin/claude-shell -lX11
 chroot "$R" /sbin/apk del .build
 rm "$R/tmp/shell.c"
@@ -55,6 +55,7 @@ printf '%s\n' '#!/bin/sh' \
   'udevd --daemon' \
   'udevadm trigger --action=add' \
   'udevadm settle' \
+  'ifconfig eth0 up && udhcpc -i eth0 -b' \
   'cd /root' \
   'xinit /usr/bin/claude-shell -- :0 vt1' \
   'echo "El escritorio se cerro. Error: /var/log/Xorg.0.log"' \
